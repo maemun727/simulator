@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cetak Biru: Indonesian Truck Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Warm Stone & Nusantara Accent (Stone-50 bg, Emerald-600 & Amber-600 accents, Stone-800 text) -->
+    <!-- Application Structure Plan: The SPA uses a tabbed dashboard structure. It breaks down the linear technical document into 5 interactive modules: Beranda (Overview & Analytics), Arsitektur (Interactive Folder Tree), Mesin Inti (Tabbed Code Viewer), Visual & Aset (Grid of principles), and Otomatisasi (Interactive Step-by-Step CI/CD). This structure allows developers or stakeholders to jump directly to the specific technical area they care about without scrolling through a long markdown file. -->
+    <!-- Visualization & Content Choices: 
+         - Overview -> Goal: Inform -> Doughnut Chart (Chart.js) -> Shows theoretical distribution of project components. Justification: Gives immediate visual scope of the project.
+         - Folders -> Goal: Organize -> Interactive List/Grid (HTML/JS) -> Clicking folders reveals contents. Justification: Best way to explore hierarchies without SVG/Mermaid.
+         - Scripts -> Goal: Inform/Organize -> Tabbed IDE-like Viewer (HTML/JS) -> Justification: Makes reading code modular and less overwhelming.
+         - CI/CD -> Goal: Process -> Interactive Stepper (HTML/JS) -> Clicking steps reveals actions. Justification: Breaks down complex YAML workflows. 
+         Library: Chart.js used for the doughnut chart. NO SVG or Mermaid used anywhere. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .code-block {
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .active-tab {
+            border-bottom: 2px solid #059669;
+            color: #059669;
+            font-weight: bold;
+        }
+        .active-step {
+            background-color: #059669;
+            color: white;
+            border-color: #059669;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased overflow-x-hidden selection:bg-emerald-200 selection:text-emerald-900">
+
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">🚛</span>
+                    <span class="font-bold text-xl tracking-tight text-stone-900">IndoTruck Sim<span class="text-emerald-600"> Blueprint</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center" id="desktop-nav">
+                    <button data-target="sec-beranda" class="nav-btn active-tab text-sm transition-colors py-5">Beranda</button>
+                    <button data-target="sec-arsitektur" class="nav-btn text-stone-500 hover:text-stone-800 text-sm transition-colors py-5">Arsitektur</button>
+                    <button data-target="sec-script" class="nav-btn text-stone-500 hover:text-stone-800 text-sm transition-colors py-5">Mesin Inti</button>
+                    <button data-target="sec-visual" class="nav-btn text-stone-500 hover:text-stone-800 text-sm transition-colors py-5">Visual & Aset</button>
+                    <button data-target="sec-cicd" class="nav-btn text-stone-500 hover:text-stone-800 text-sm transition-colors py-5">Otomatisasi Build</button>
+                </div>
+                <div class="flex items-center md:hidden">
+                    <select id="mobile-nav" class="bg-stone-100 border-none text-stone-800 text-sm rounded-lg focus:ring-emerald-500 block w-full p-2.5 outline-none">
+                        <option value="sec-beranda">Beranda</option>
+                        <option value="sec-arsitektur">Arsitektur</option>
+                        <option value="sec-script">Mesin Inti</option>
+                        <option value="sec-visual">Visual & Aset</option>
+                        <option value="sec-cicd">Otomatisasi Build</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 min-h-[85vh]">
+        
+        <section id="sec-beranda" class="content-section fade-in">
+            <div class="mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-stone-900 mb-4">Fondasi Simulator Truk Nusantara</h1>
+                <p class="text-lg text-stone-600 max-w-3xl leading-relaxed">
+                    Aplikasi ini merupakan representasi interaktif dari cetak biru proyek <strong>Indonesian Truck Simulator</strong>. 
+                    Bagian ini memberikan gambaran umum mengenai distribusi fokus pengembangan dalam engine Unity, memastikan game tetap ringan namun realistis untuk perangkat Android.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-12">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-stone-100">
+                    <h3 class="text-xl font-bold mb-6 text-center">Estimasi Distribusi Komponen Proyek</h3>
+                    <div class="chart-container">
+                        <canvas id="overviewChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-stone-500 mt-4">Analisis proporsi beban kerja sistem vs aset dalam arsitektur game.</p>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 border-l-4 border-l-emerald-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3">⚙️</span>
+                            <h4 class="text-lg font-bold">Simulasi Realistis</h4>
+                        </div>
+                        <p class="text-stone-600 text-sm">Fisika kendaraan detail mencakup gas, rem, kopling, konsumsi BBM, serta sistem kerusakan terintegrasi dengan berat muatan logistik.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 border-l-4 border-l-amber-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3">📱</span>
+                            <h4 class="text-lg font-bold">Optimasi Mobile Offline</h4>
+                        </div>
+                        <p class="text-stone-600 text-sm">Dirancang 100% offline dengan model 3D Low-Poly dan kontrol sentuh transparan yang responsif untuk berbagai ukuran layar Android.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 border-l-4 border-l-blue-500 hover:shadow-md transition-shadow">
+                        <div class="flex items-center mb-3">
+                            <span class="text-2xl mr-3">🗺️</span>
+                            <h4 class="text-lg font-bold">Lingkungan Nusantara</h4>
+                        </div>
+                        <p class="text-stone-600 text-sm">Peta open-world menampilkan pedesaan, kota, sawah, dan elemen lokal seperti warung pecel lele dengan cuaca dinamis siang/malam.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-arsitektur" class="content-section hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Struktur Folder Proyek (Unity)</h2>
+                <p class="text-lg text-stone-600 max-w-3xl leading-relaxed">
+                    Bagian ini mengorganisir hierarki folder dalam direktori <code>Assets/</code> Unity. 
+                    Klik pada setiap folder utama di bawah ini untuk melihat detail aset dan skrip yang terkandung di dalamnya, memastikan proyek tetap modular dan mudah dikelola.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-1 bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm">
+                    <div class="bg-stone-100 px-4 py-3 border-b border-stone-200 font-bold text-stone-700 flex items-center">
+                        <span class="mr-2">📦</span> Assets
+                    </div>
+                    <div class="flex flex-col hide-scrollbar" style="max-height: 60vh; overflow-y: auto;">
+                        <button class="folder-btn flex items-center px-4 py-3 hover:bg-stone-50 border-b border-stone-100 text-left transition-colors bg-emerald-50 text-emerald-800" data-folder="scripts">
+                            <span class="mr-3 text-xl">📂</span> <span class="font-medium">Scripts</span>
+                        </button>
+                        <button class="folder-btn flex items-center px-4 py-3 hover:bg-stone-50 border-b border-stone-100 text-left transition-colors" data-folder="models">
+                            <span class="mr-3 text-xl">📂</span> <span class="font-medium">Models</span>
+                        </button>
+                        <button class="folder-btn flex items-center px-4 py-3 hover:bg-stone-50 border-b border-stone-100 text-left transition-colors" data-folder="prefabs">
+                            <span class="mr-3 text-xl">📂</span> <span class="font-medium">Prefabs</span>
+                        </button>
+                        <button class="folder-btn flex items-center px-4 py-3 hover:bg-stone-50 border-b border-stone-100 text-left transition-colors" data-folder="scenes">
+                            <span class="mr-3 text-xl">📂</span> <span class="font-medium">Scenes</span>
+                        </button>
+                        <button class="folder-btn flex items-center px-4 py-3 hover:bg-stone-50 border-b border-stone-100 text-left transition-colors" data-folder="audio_mat">
+                            <span class="mr-3 text-xl">📂</span> <span class="font-medium">Audio, Mat & Tex</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-stone-900 rounded-2xl shadow-inner p-6 text-stone-100 min-h-[400px] flex flex-col">
+                    <div class="flex items-center mb-4 pb-4 border-b border-stone-700">
+                        <span class="text-2xl mr-3" id="folder-icon-display">📂</span>
+                        <h3 class="text-xl font-bold text-emerald-400" id="folder-title-display">Scripts</h3>
+                    </div>
+                    <div id="folder-content-display" class="flex-grow text-stone-300 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2 flex items-center"><span class="mr-2">📁</span> Core</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400 space-y-1">
+                                    <li>GameManager.cs</li>
+                                    <li>SaveSystem.cs</li>
+                                </ul>
+                            </div>
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2 flex items-center"><span class="mr-2">📁</span> Vehicle</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400 space-y-1">
+                                    <li>TruckController.cs</li>
+                                    <li>DamageSystem.cs</li>
+                                    <li>FuelSystem.cs</li>
+                                </ul>
+                            </div>
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2 flex items-center"><span class="mr-2">📁</span> UI</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400 space-y-1">
+                                    <li>UIManager.cs</li>
+                                    <li>MobileTouchControls.cs</li>
+                                </ul>
+                            </div>
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2 flex items-center"><span class="mr-2">📁</span> Environment</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400 space-y-1">
+                                    <li>DayNightCycle.cs</li>
+                                    <li>WeatherManager.cs</li>
+                                    <li>TrafficAI.cs</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-script" class="content-section hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Mesin Inti (Script Utama C#)</h2>
+                <p class="text-lg text-stone-600 max-w-3xl leading-relaxed">
+                    Bagian ini menampilkan logika fundamental game yang mengatur simulasi. Gunakan menu tab di bawah untuk mengeksplorasi kode pengendali fisika truk, sistem misi, dan manajemen ekonomi yang menjadi otak dari simulator ini.
+                </p>
+            </div>
+
+            <div class="bg-stone-900 rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-stone-800">
+                <div class="w-full md:w-64 bg-stone-950 border-r border-stone-800 flex flex-row md:flex-col overflow-x-auto hide-scrollbar shrink-0">
+                    <div class="p-4 text-xs font-bold text-stone-500 uppercase tracking-wider hidden md:block">Explorer</div>
+                    <button class="script-btn w-full text-left px-4 py-3 text-sm text-emerald-400 bg-stone-900 border-l-2 border-emerald-500 flex items-center whitespace-nowrap" data-script="truck">
+                        <span class="mr-2 text-amber-500">📄</span> TruckController.cs
+                    </button>
+                    <button class="script-btn w-full text-left px-4 py-3 text-sm text-stone-400 hover:bg-stone-900 hover:text-stone-200 border-l-2 border-transparent flex items-center whitespace-nowrap" data-script="cargo">
+                        <span class="mr-2 text-amber-500">📄</span> CargoManager.cs
+                    </button>
+                    <button class="script-btn w-full text-left px-4 py-3 text-sm text-stone-400 hover:bg-stone-900 hover:text-stone-200 border-l-2 border-transparent flex items-center whitespace-nowrap" data-script="game">
+                        <span class="mr-2 text-amber-500">📄</span> GameManager.cs
+                    </button>
+                </div>
+                
+                <div class="flex-grow flex flex-col relative w-full max-w-full overflow-hidden">
+                    <div class="bg-stone-900 border-b border-stone-800 px-4 py-2 flex items-center justify-between">
+                        <span id="script-title" class="text-stone-300 text-sm font-mono">Assets/Scripts/Vehicle/TruckController.cs</span>
+                        <span class="text-xs px-2 py-1 bg-stone-800 text-stone-400 rounded">C#</span>
+                    </div>
+                    <div class="p-4 overflow-auto bg-[#1e1e1e] max-h-[60vh] md:max-h-[70vh] w-full hide-scrollbar relative">
+                        <pre id="code-display" class="text-sm code-block text-stone-300 w-full overflow-x-auto"></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start">
+                <span class="text-2xl mr-4 mt-1">💡</span>
+                <div>
+                    <h4 class="font-bold text-emerald-900" id="script-context-title">Konteks: TruckController.cs</h4>
+                    <p class="text-sm text-emerald-800 mt-1" id="script-context-desc">Skrip ini memanipulasi WheelColliders Unity untuk pergerakan realistis. Variabel motorForce dan brakeForce dapat disesuaikan untuk menyimulasikan berat truk tanpa muatan vs muatan penuh. Terdapat juga integrasi input UI Mobile untuk kontrol sentuh.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-visual" class="content-section hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Desain Visual & Aset Lingkungan</h2>
+                <p class="text-lg text-stone-600 max-w-3xl leading-relaxed">
+                    Bagian ini menguraikan pendekatan desain visual yang dipilih untuk mencapai keseimbangan antara estetika simulasi HD dan performa ringan untuk perangkat mobile. Informasi ini penting untuk tim 3D Artist dan UI Designer.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 text-4xl opacity-10 transform translate-x-2 -translate-y-2 group-hover:scale-110 transition-transform">🚛</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b border-stone-100 pb-2">Model 3D (Kendaraan)</h3>
+                    <ul class="space-y-3 text-stone-600">
+                        <li class="flex items-start"><span class="text-emerald-500 mr-2">▪</span> <strong>Gaya:</strong> Low-Poly termodifikasi (Di bawah 20.000 polygon per model truk).</li>
+                        <li class="flex items-start"><span class="text-emerald-500 mr-2">▪</span> <strong>Pembuatan:</strong> Dibangun menggunakan Blender.</li>
+                        <li class="flex items-start"><span class="text-emerald-500 mr-2">▪</span> <strong>Tekstur:</strong> Penggunaan Livery khas Nusantara, variasi muatan (terpal, bak kayu, tangki).</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 text-4xl opacity-10 transform translate-x-2 -translate-y-2 group-hover:scale-110 transition-transform">🌴</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b border-stone-100 pb-2">Environment (Lingkungan)</h3>
+                    <ul class="space-y-3 text-stone-600">
+                        <li class="flex items-start"><span class="text-amber-500 mr-2">▪</span> <strong>Terrain:</strong> Menggunakan Unity Terrain dengan detail disederhanakan.</li>
+                        <li class="flex items-start"><span class="text-amber-500 mr-2">▪</span> <strong>Aset Lokal:</strong> Pohon pisang, warung pinggir jalan, sawah, SPBU mini.</li>
+                        <li class="flex items-start"><span class="text-amber-500 mr-2">▪</span> <strong>Siklus:</strong> Script rotasi Directional Light (Siang/Malam) + Particle System (Hujan).</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 relative overflow-hidden group md:col-span-2">
+                    <div class="absolute top-0 right-0 p-4 text-4xl opacity-10 transform translate-x-2 -translate-y-2 group-hover:scale-110 transition-transform">🎛️</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-3 border-b border-stone-100 pb-2">Antarmuka Pengguna (UI/UX)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+                        <div class="text-center p-4 bg-stone-50 rounded-xl">
+                            <div class="text-2xl mb-2">🕹️</div>
+                            <h4 class="font-bold text-sm text-stone-700">Kontrol Sentuh</h4>
+                            <p class="text-xs text-stone-500 mt-1">Tombol transparan (Opasitas 50%) tidak menghalangi pandangan jalan.</p>
+                        </div>
+                        <div class="text-center p-4 bg-stone-50 rounded-xl">
+                            <div class="text-2xl mb-2">📻</div>
+                            <h4 class="font-bold text-sm text-stone-700">HUD Fungsional</h4>
+                            <p class="text-xs text-stone-500 mt-1">Indikator gas, rem, kemudi, klakson, lampu, dan ganti kamera layar.</p>
+                        </div>
+                        <div class="text-center p-4 bg-stone-50 rounded-xl">
+                            <div class="text-2xl mb-2">⚡</div>
+                            <h4 class="font-bold text-sm text-stone-700">Canvas Unity</h4>
+                            <p class="text-xs text-stone-500 mt-1">Sistem UI menggunakan Canvas yang reaktif terhadap resolusi device.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-cicd" class="content-section hidden fade-in">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-4">Otomatisasi Build (GitHub Actions)</h2>
+                <p class="text-lg text-stone-600 max-w-3xl leading-relaxed">
+                    Bagian ini mengilustrasikan alur proses CI/CD. Setiap kali kode baru diunggah ke repositori GitHub, alur kerja (workflow) ini akan otomatis membangun file `.apk` Android menggunakan GameCI (Unity Builder). Klik setiap langkah untuk melihat proses dan skrip YAML yang relevan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-4 relative">
+                    <div class="absolute left-6 top-4 bottom-4 w-1 bg-stone-200 z-0"></div>
+                    <div class="space-y-6 relative z-10">
+                        <button class="step-btn w-full text-left flex items-start group" data-step="1">
+                            <div class="w-12 h-12 rounded-full border-4 border-white bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-md shrink-0 step-indicator transition-colors">1</div>
+                            <div class="ml-4 bg-white p-4 rounded-xl shadow-sm border border-stone-200 w-full group-hover:border-emerald-300 transition-colors">
+                                <h4 class="font-bold text-stone-800">Checkout Repository</h4>
+                                <p class="text-xs text-stone-500 mt-1">Mengambil source code terbaru.</p>
+                            </div>
+                        </button>
+                        
+                        <button class="step-btn w-full text-left flex items-start group" data-step="2">
+                            <div class="w-12 h-12 rounded-full border-4 border-white bg-stone-300 text-stone-600 flex items-center justify-center font-bold text-lg shadow-sm shrink-0 step-indicator transition-colors">2</div>
+                            <div class="ml-4 bg-white p-4 rounded-xl shadow-sm border border-stone-200 w-full group-hover:border-emerald-300 transition-colors">
+                                <h4 class="font-bold text-stone-800">Cache Library</h4>
+                                <p class="text-xs text-stone-500 mt-1">Mempercepat proses build selanjutnya.</p>
+                            </div>
+                        </button>
+
+                        <button class="step-btn w-full text-left flex items-start group" data-step="3">
+                            <div class="w-12 h-12 rounded-full border-4 border-white bg-stone-300 text-stone-600 flex items-center justify-center font-bold text-lg shadow-sm shrink-0 step-indicator transition-colors">3</div>
+                            <div class="ml-4 bg-white p-4 rounded-xl shadow-sm border border-stone-200 w-full group-hover:border-emerald-300 transition-colors">
+                                <h4 class="font-bold text-stone-800">Unity Build (GameCI)</h4>
+                                <p class="text-xs text-stone-500 mt-1">Kompilasi proyek menjadi aplikasi.</p>
+                            </div>
+                        </button>
+
+                        <button class="step-btn w-full text-left flex items-start group" data-step="4">
+                            <div class="w-12 h-12 rounded-full border-4 border-white bg-stone-300 text-stone-600 flex items-center justify-center font-bold text-lg shadow-sm shrink-0 step-indicator transition-colors">4</div>
+                            <div class="ml-4 bg-white p-4 rounded-xl shadow-sm border border-stone-200 w-full group-hover:border-emerald-300 transition-colors">
+                                <h4 class="font-bold text-stone-800">Upload APK Artifact</h4>
+                                <p class="text-xs text-stone-500 mt-1">Menyimpan hasil akhir untuk diunduh.</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="bg-stone-900 rounded-2xl shadow-xl border border-stone-800 overflow-hidden h-full flex flex-col">
+                        <div class="bg-stone-950 border-b border-stone-800 px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                                <span class="text-stone-400 mr-2">⚙️</span>
+                                <span class="text-stone-300 font-mono text-sm">.github/workflows/main.yml</span>
+                            </div>
+                            <span class="text-xs px-2 py-1 bg-blue-900/50 text-blue-300 rounded border border-blue-800">YAML</span>
+                        </div>
+                        <div class="p-6 overflow-auto bg-[#1e1e1e] flex-grow">
+                            <h3 class="text-emerald-400 font-bold mb-4 text-xl" id="yaml-title">Langkah 1: Checkout Kode</h3>
+                            <p class="text-stone-400 text-sm mb-6 pb-4 border-b border-stone-700" id="yaml-desc">Sistem GitHub Actions menjalankan virtual machine (ubuntu-latest) dan menggunakan action standar untuk menyalin seluruh file dari branch utama ke dalam environment build, termasuk dukungan LFS (Large File Storage) untuk model 3D.</p>
+                            <pre id="yaml-code" class="text-sm code-block text-stone-300 text-emerald-300"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-amber-50 border border-amber-200 p-5 rounded-xl flex items-start">
+                <span class="text-2xl mr-4 mt-1">🔑</span>
+                <div>
+                    <h4 class="font-bold text-amber-900">Persyaratan Rahasia (Secrets)</h4>
+                    <p class="text-sm text-amber-800 mt-1">Agar Langkah 3 berhasil, Anda harus mengatur <code>UNITY_EMAIL</code>, <code>UNITY_PASSWORD</code>, dan <code>UNITY_SERIAL</code> di bagian <strong>Settings > Secrets and variables > Actions</strong> pada repositori GitHub Anda. Hasil file <code>TruckSimulatorID.apk</code> akan tersedia sekitar 15-30 menit setelah proses Push.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="data-store" class="hidden">
+        <div id="csharp-truck">using UnityEngine;
+using UnityEngine.UI;
+
+public class TruckController : MonoBehaviour
+{
+    [Header("Engine & Wheels")]
+    public WheelCollider frontLeft, frontRight;
+    public WheelCollider rearLeft, rearRight;
+    public Transform frontLeftMesh, frontRightMesh;
+    public Transform rearLeftMesh, rearRightMesh;
+    
+    public float motorForce = 2500f;
+    public float brakeForce = 5000f;
+    public float maxSteerAngle = 35f;
+
+    [Header("Fuel System")]
+    public float maxFuel = 100f;
+    public float currentFuel;
+    public float fuelConsumptionRate = 0.5f;
+
+    [Header("Damage System")]
+    public float maxHealth = 100f;
+    public float currentHealth;
+
+    private float moveInput;
+    private float steerInput;
+    private bool isBraking;
+
+    void Start()
+    {
+        currentFuel = maxFuel;
+        currentHealth = maxHealth;
+    }
+
+    void FixedUpdate()
+    {
+        HandleMotor();
+        HandleSteering();
+        UpdateWheels();
+        ConsumeFuel();
+    }
+
+    public void SetMoveInput(float input) { moveInput = input; }
+    public void SetSteerInput(float input) { steerInput = input; }
+    public void ApplyBrake(bool state) { isBraking = state; }
+
+    private void HandleMotor()
+    {
+        if (currentFuel <= 0 || currentHealth <= 0) return;
+
+        frontLeft.motorTorque = moveInput * motorForce;
+        frontRight.motorTorque = moveInput * motorForce;
+
+        float currentBrakeForce = isBraking ? brakeForce : 0f;
+        frontLeft.brakeTorque = currentBrakeForce;
+        frontRight.brakeTorque = currentBrakeForce;
+        rearLeft.brakeTorque = currentBrakeForce;
+        rearRight.brakeTorque = currentBrakeForce;
+    }
+
+    private void HandleSteering()
+    {
+        float steer = maxSteerAngle * steerInput;
+        frontLeft.steerAngle = steer;
+        frontRight.steerAngle = steer;
+    }
+
+    private void ConsumeFuel()
+    {
+        if (Mathf.Abs(moveInput) > 0 && currentFuel > 0)
+        {
+            currentFuel -= fuelConsumptionRate * Time.fixedDeltaTime;
+        }
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.relativeVelocity.magnitude > 5f)
+        {
+            float damage = collision.relativeVelocity.magnitude * 2f;
+            currentHealth -= damage;
+            Handheld.Vibrate(); 
+            Debug.Log("Truk Rusak! Health: " + currentHealth);
+        }
+    }
+
+    private void UpdateWheels()
+    {
+        UpdateWheelPos(frontLeft, frontLeftMesh);
+        UpdateWheelPos(frontRight, frontRightMesh);
+        UpdateWheelPos(rearLeft, rearLeftMesh);
+        UpdateWheelPos(rearRight, rearRightMesh);
+    }
+
+    private void UpdateWheelPos(WheelCollider collider, Transform mesh)
+    {
+        Vector3 pos;
+        Quaternion rot;
+        collider.GetWorldPose(out pos, out rot);
+        mesh.position = pos;
+        mesh.rotation = rot;
+    }
+}</div>
+        <div id="csharp-cargo">using UnityEngine;
+
+public class CargoManager : MonoBehaviour
+{
+    [System.Serializable]
+    public class Mission
+    {
+        public string cargoName;
+        public float cargoWeight;
+        public int rewardMoney;
+        public Transform destination;
+    }
+
+    public Mission currentMission;
+    public bool hasCargo = false;
+    public GameManager gameManager;
+
+    public void AcceptMission(Mission mission)
+    {
+        currentMission = mission;
+        hasCargo = true;
+        
+        GetComponent<Rigidbody>().mass += mission.cargoWeight;
+        Debug.Log("Misi diterima: Angkut " + mission.cargoName);
+    }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (hasCargo && other.transform == currentMission.destination)
+        {
+            CompleteMission();
+        }
+    }
+
+    private void CompleteMission()
+    {
+        Debug.Log("Misi Selesai! Pendapatan: Rp " + currentMission.rewardMoney);
+        gameManager.AddMoney(currentMission.rewardMoney);
+        hasCargo = false;
+        GetComponent<Rigidbody>().mass -= currentMission.cargoWeight;
+        
+        gameManager.SaveGame();
+    }
+}</div>
+        <div id="csharp-game">using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public int playerMoney = 0;
+
+    void Start()
+    {
+        LoadGame();
+    }
+
+    public void AddMoney(int amount)
+    {
+        playerMoney += amount;
+        SaveGame();
+    }
+
+    public void SaveGame()
+    {
+        PlayerPrefs.SetInt("PlayerMoney", playerMoney);
+        PlayerPrefs.Save();
+        Debug.Log("Game Saved!");
+    }
+
+    public void LoadGame()
+    {
+        if (PlayerPrefs.HasKey("PlayerMoney"))
+        {
+            playerMoney = PlayerPrefs.GetInt("PlayerMoney");
+        }
+    }
+}</div>
+        
+        <div id="yaml-1">jobs:
+  buildForAndroid:
+    name: Build for Android 📱
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+        with:
+          lfs: true</div>
+        <div id="yaml-2">      - name: Cache Unity Library
+        uses: actions/cache@v3
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-</div>
+        <div id="yaml-3">      - name: Unity Build
+        uses: game-ci/unity-builder@v2
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: Android
+          buildName: TruckSimulatorID
+          allowDirtyBuild: true</div>
+        <div id="yaml-4">      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: TruckSimulatorID-Android
+          path: build/Android</div>
+    </div>
+
+    <script>
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.content-section');
+        const mobileNav = document.getElementById('mobile-nav');
+
+        function switchSection(targetId) {
+            sections.forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById(targetId);
+            if(targetSec) {
+                targetSec.classList.remove('hidden');
+            }
+            
+            navBtns.forEach(btn => {
+                if(btn.dataset.target === targetId) {
+                    btn.classList.add('active-tab', 'text-stone-800');
+                    btn.classList.remove('text-stone-500');
+                } else {
+                    btn.classList.remove('active-tab', 'text-stone-800');
+                    btn.classList.add('text-stone-500');
+                }
+            });
+
+            if(mobileNav.value !== targetId) {
+                mobileNav.value = targetId;
+            }
+        }
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchSection(btn.dataset.target);
+            });
+        });
+
+        mobileNav.addEventListener('change', (e) => {
+            switchSection(e.target.value);
+        });
+
+        const ctx = document.getElementById('overviewChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Sistem Core/Fisika', 'Environment & Terrain', 'Model Kendaraan 3D', 'UI/UX & Logika Ekstra'],
+                datasets: [{
+                    data: [35, 25, 20, 20],
+                    backgroundColor: [
+                        '#059669', 
+                        '#d97706', 
+                        '#4b5563', 
+                        '#eab308'  
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#57534E',
+                            padding: 20,
+                            font: { family: 'sans-serif' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '% Beban Kerja';
+                            }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        const folderData = {
+            'scripts': { title: 'Scripts', icon: '📂', content: document.getElementById('folder-content-display').innerHTML },
+            'models': { 
+                title: 'Models', icon: '🚙', 
+                content: `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2">Trucks</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400"><li>Canter.fbx</li><li>Fuso.fbx</li><li>Hino.fbx</li></ul>
+                            </div>
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2">Environment</h4>
+                                <ul class="list-disc list-inside text-sm text-stone-400"><li>PohonPisang.obj</li><li>Warung.obj</li><li>SPBU.obj</li></ul>
+                            </div>
+                          </div>` 
+            },
+            'prefabs': { 
+                title: 'Prefabs', icon: '🏗️', 
+                content: `<div class="bg-stone-800 p-4 rounded-lg border border-stone-700 max-w-md">
+                            <h4 class="font-bold text-stone-100 mb-2">Pre-configured Game Objects</h4>
+                            <p class="text-sm text-stone-400">Berisi objek yang sudah disetting WheelColliders, UI Menu, dan AI Traffic siap drag-and-drop ke scene.</p>
+                          </div>` 
+            },
+            'scenes': { 
+                title: 'Scenes', icon: '🖼️', 
+                content: `<ul class="space-y-2">
+                            <li class="bg-stone-800 p-3 rounded text-sm text-stone-300 border border-stone-700">📜 MainMenu.unity</li>
+                            <li class="bg-stone-800 p-3 rounded text-sm text-stone-300 border border-stone-700">📜 Garage.unity (Kustomisasi)</li>
+                            <li class="bg-emerald-900/40 p-3 rounded text-sm text-emerald-300 border border-emerald-800">📜 Map_Jawa.unity (Main Open World)</li>
+                          </ul>` 
+            },
+            'audio_mat': { 
+                title: 'Audio & Materials', icon: '🔊', 
+                content: `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2">Audio</h4><p class="text-sm text-stone-400">Suara mesin idle, klakson telolet, rem angin.</p>
+                            </div>
+                            <div class="bg-stone-800 p-4 rounded-lg border border-stone-700">
+                                <h4 class="font-bold text-stone-100 mb-2">Textures</h4><p class="text-sm text-stone-400">UI Sprites, stiker truk nusantara, tekstur aspal rusak.</p>
+                            </div>
+                          </div>` 
+            }
+        };
+
+        const folderBtns = document.querySelectorAll('.folder-btn');
+        const folderTitle = document.getElementById('folder-title-display');
+        const folderIcon = document.getElementById('folder-icon-display');
+        const folderContent = document.getElementById('folder-content-display');
+
+        folderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                folderBtns.forEach(b => {
+                    b.classList.remove('bg-emerald-50', 'text-emerald-800');
+                    b.classList.add('text-stone-800');
+                });
+                btn.classList.add('bg-emerald-50', 'text-emerald-800');
+                btn.classList.remove('text-stone-800');
+                
+                const key = btn.dataset.folder;
+                folderTitle.textContent = folderData[key].title;
+                folderIcon.textContent = folderData[key].icon;
+                folderContent.innerHTML = folderData[key].content;
+            });
+        });
+
+        const scriptContextData = {
+            'truck': { title: 'Konteks: TruckController.cs', desc: 'Skrip ini memanipulasi WheelColliders Unity untuk pergerakan realistis. Variabel motorForce dan brakeForce dapat disesuaikan untuk menyimulasikan berat truk. Terintegrasi fungsi input UI Mobile untuk kontrol sentuh.', path: 'Assets/Scripts/Vehicle/TruckController.cs' },
+            'cargo': { title: 'Konteks: CargoManager.cs', desc: 'Mengatur sistem logistik. Saat misi diterima, script ini otomatis menambah massa (berat) pada Rigidbody truk yang akan berdampak pada performa akselerasi dan rem. Memberikan reward uang saat sampai.', path: 'Assets/Scripts/Vehicle/CargoManager.cs' },
+            'game': { title: 'Konteks: GameManager.cs', desc: 'Manajer sistem utama. Menghandle uang pemain dan auto-save state menggunakan PlayerPrefs yang sangat ringan dan cocok untuk game mobile offline tanpa server.', path: 'Assets/Scripts/Core/GameManager.cs' }
+        };
+
+        const scriptBtns = document.querySelectorAll('.script-btn');
+        const codeDisplay = document.getElementById('code-display');
+        const scriptTitle = document.getElementById('script-title');
+        const scriptContextTitle = document.getElementById('script-context-title');
+        const scriptContextDesc = document.getElementById('script-context-desc');
+
+        codeDisplay.textContent = document.getElementById('csharp-truck').textContent;
+
+        scriptBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                scriptBtns.forEach(b => {
+                    b.classList.remove('bg-stone-900', 'border-emerald-500', 'text-emerald-400');
+                    b.classList.add('border-transparent', 'text-stone-400');
+                });
+                btn.classList.add('bg-stone-900', 'border-emerald-500', 'text-emerald-400');
+                btn.classList.remove('border-transparent', 'text-stone-400');
+
+                const key = btn.dataset.script;
+                codeDisplay.textContent = document.getElementById('csharp-' + key).textContent;
+                scriptTitle.textContent = scriptContextData[key].path;
+                scriptContextTitle.textContent = scriptContextData[key].title;
+                scriptContextDesc.textContent = scriptContextData[key].desc;
+            });
+        });
+
+        const yamlContextData = {
+            '1': { title: 'Langkah 1: Checkout Kode', desc: 'Sistem GitHub Actions menjalankan virtual machine (ubuntu-latest) dan menggunakan action standar untuk menyalin seluruh file dari branch utama ke dalam environment build, termasuk dukungan LFS (Large File Storage) untuk model 3D.' },
+            '2': { title: 'Langkah 2: Cache Unity Library', desc: 'Sangat krusial untuk CI/CD Unity. Meng-cache folder Library berdasarkan hash file project. Ini memotong waktu kompilasi berikutnya dari berjam-jam menjadi belasan menit saja.' },
+            '3': { title: 'Langkah 3: Kompilasi GameCI', desc: 'Inti dari proses otomatisasi. Action pihak ketiga ini menggunakan kredensial Unity (yang disimpan di Secrets) untuk membuka proyek secara headless dan membangun file instalasi untuk target Android.' },
+            '4': { title: 'Langkah 4: Upload Artifact', desc: 'Setelah proses kompilasi selesai, file .apk yang dihasilkan di dalam folder build/Android akan diunggah kembali ke dashboard GitHub Actions agar dapat didownload langsung oleh developer/tester.' }
+        };
+
+        const stepBtns = document.querySelectorAll('.step-btn');
+        const yamlDisplay = document.getElementById('yaml-code');
+        const yamlTitle = document.getElementById('yaml-title');
+        const yamlDesc = document.getElementById('yaml-desc');
+
+        yamlDisplay.textContent = document.getElementById('yaml-1').textContent;
+
+        stepBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                stepBtns.forEach(b => {
+                    const indicator = b.querySelector('.step-indicator');
+                    indicator.classList.remove('bg-emerald-600', 'text-white', 'border-white');
+                    indicator.classList.add('bg-stone-300', 'text-stone-600');
+                });
+                const currentIndicator = btn.querySelector('.step-indicator');
+                currentIndicator.classList.add('bg-emerald-600', 'text-white', 'border-white');
+                currentIndicator.classList.remove('bg-stone-300', 'text-stone-600');
+
+                const stepKey = btn.dataset.step;
+                yamlDisplay.textContent = document.getElementById('yaml-' + stepKey).textContent;
+                yamlTitle.textContent = yamlContextData[stepKey].title;
+                yamlDesc.textContent = yamlContextData[stepKey].desc;
+            });
+        });
+
+    </script>
+</body>
+</html>
